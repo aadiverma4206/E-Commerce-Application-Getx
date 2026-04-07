@@ -13,27 +13,39 @@ class ProductModel {
     required this.description,
   });
 
+  /// Convert object → Map (Firestore ke liye)
   Map<String, dynamic> toMap() {
     return {
-      'name': name,
+      'name': name.trim(),
       'price': price,
-      'imageUrl': imageUrl,
-      'description': description,
+      'imageUrl': imageUrl.trim(),
+      'description': description.trim(),
     };
   }
 
-  factory ProductModel.fromMap(Map<String, dynamic> map, String id) {
+  /// Map → Object (Safe parsing)
+  factory ProductModel.fromMap(Map<String, dynamic>? map, String id) {
     return ProductModel(
       id: id,
-      name: (map['name'] ?? '').toString(),
-      price: (map['price'] is num)
-          ? (map['price'] as num).toDouble()
-          : double.tryParse(map['price'].toString()) ?? 0.0,
-      imageUrl: (map['imageUrl'] ?? '').toString(),
-      description: (map['description'] ?? '').toString(),
+      name: map?['name']?.toString() ?? '',
+      price: _parsePrice(map?['price']),
+      imageUrl: map?['imageUrl']?.toString() ?? '',
+      description: map?['description']?.toString() ?? '',
     );
   }
 
+  /// 🔥 Safe price parser (har case handle karega)
+  static double _parsePrice(dynamic value) {
+    if (value == null) return 0.0;
+
+    if (value is num) {
+      return value.toDouble();
+    }
+
+    return double.tryParse(value.toString()) ?? 0.0;
+  }
+
+  /// Copy (state update ke liye)
   ProductModel copyWith({
     String? id,
     String? name,

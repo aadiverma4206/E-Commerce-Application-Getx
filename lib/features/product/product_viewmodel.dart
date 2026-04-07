@@ -7,7 +7,7 @@ class ProductViewModel extends ChangeNotifier {
   final ProductService _service;
 
   ProductViewModel({ProductService? service})
-    : _service = service ?? ProductService();
+      : _service = service ?? ProductService();
 
   bool _isLoading = false;
   String? _error;
@@ -22,11 +22,18 @@ class ProductViewModel extends ChangeNotifier {
     try {
       await _service.uploadProduct(product);
 
-      await NotificationService.showNotification(
-        "🛍️ New Product",
-        "${product.name} is now available",
-      );
-    } catch (_) {
+      // 🔥 Notification safe call
+      try {
+        await NotificationService.showNotification(
+          "🛍️ New Product",
+          "${product.name} is now available",
+        );
+      } catch (e) {
+        debugPrint("Notification Error: $e");
+      }
+
+    } catch (e) {
+      debugPrint("Upload Error: $e");
       _setError("Failed to upload product");
     } finally {
       _setLoading(false);
